@@ -10,13 +10,28 @@ export default function ContactSection() {
   const inView = useInView(ref, { once: true, margin: "-100px" });
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", project: "", message: "" });
+  const [form, setForm] = useState({ name: "", email: "", projectType: "", message: "" });
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSending(true);
-    await new Promise((r) => setTimeout(r, 1800));
-    setSending(false);
+    const formData = new FormData(e.currentTarget);
+    const name = formData.get("name") as string;
+    const email = formData.get("email") as string;
+    const projectType = formData.get("projectType") as string;
+    const message = formData.get("message") as string;
+
+    const whatsappText = `🔥 *طلب جديد من موقع AbsyCode* 🔥
+👤 *الاسم:* ${name}
+📧 *الإيميل:* ${email}
+🛠️ *نوع المشروع:* ${projectType}
+📝 *الرسالة:* ${message}`;
+
+    const encodedMessage = encodeURIComponent(whatsappText);
+    const whatsappUrl = `https://wa.me/201121224328?text=${encodedMessage}`;
+    
+    window.open(whatsappUrl, "_blank");
+    
+    // Optional: Show success state
     setSent(true);
   };
 
@@ -41,7 +56,7 @@ export default function ContactSection() {
           <motion.div
             initial={{ opacity: 0, x: -40 }}
             animate={inView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 0.8 } as any}
           >
             <div className="flex items-center gap-3 mb-6">
               <div className="h-px w-12 bg-[#00d4ff]" />
@@ -58,7 +73,7 @@ export default function ContactSection() {
                   key={i}
                   initial={{ opacity: 0, y: 30 }}
                   animate={inView ? { opacity: 1, y: 0 } : {}}
-                  transition={{ duration: 0.7, delay: 0.2 + i * 0.1, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.7, delay: 0.2 + i * 0.1, ease: [0.22, 1, 0.36, 1] } as any}
                   className={i >= 2 ? "text-[#00d4ff] inline-block mr-[0.5em]" : "inline-block mr-[0.5em]"}
                 >
                   {word}
@@ -106,7 +121,7 @@ export default function ContactSection() {
           <motion.div
             initial={{ opacity: 0, x: 40 }}
             animate={inView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.8, delay: 0.15 }}
+            transition={{ duration: 0.8, delay: 0.15 } as any}
           >
             {sent ? (
               <motion.div
@@ -174,18 +189,18 @@ export default function ContactSection() {
                   </label>
                   <select
                     className="input-field"
-                    name="project"
-                    value={form.project}
+                    name="projectType"
+                    value={form.projectType}
                     onChange={handleChange}
                     required
                     style={{ background: "rgba(255,255,255,0.03)", cursor: "none" }}
                   >
                     <option value="" disabled>Select a service...</option>
-                    <option value="web">Full-Stack Web Development</option>
-                    <option value="erp">Custom ERP System</option>
-                    <option value="bot">Telegram Bot</option>
-                    <option value="design">UI/UX Design</option>
-                    <option value="other">Other / Not Sure Yet</option>
+                    <option value="Full-Stack Web Development">Full-Stack Web Development</option>
+                    <option value="Custom ERP System">Custom ERP System</option>
+                    <option value="Telegram Bot">Telegram Bot</option>
+                    <option value="UI/UX Design">UI/UX Design</option>
+                    <option value="Other / Not Sure Yet">Other / Not Sure Yet</option>
                   </select>
                 </div>
 
@@ -217,7 +232,7 @@ export default function ContactSection() {
                         Sending
                         <motion.div
                           animate={{ rotate: 360 }}
-                          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                          transition={{ duration: 1, repeat: Infinity, ease: "linear" } as any}
                         >
                           <Send size={14} className="relative z-10" />
                         </motion.div>

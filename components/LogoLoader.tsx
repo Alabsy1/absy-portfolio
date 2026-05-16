@@ -149,7 +149,7 @@ export default function LogoLoader({ onComplete }: LogoLoaderProps) {
           transition={{
             duration: 1.1,
             ease: [0.34, 1.56, 0.64, 1], // Elastic overshoot
-          }}
+          } as any}
         >
           <AbsyLogoIcon size={140} />
         </motion.div>
@@ -158,7 +158,7 @@ export default function LogoLoader({ onComplete }: LogoLoaderProps) {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: phase === "enter" ? 0 : 1, y: phase === "enter" ? 20 : 0 }}
-          transition={{ duration: 0.7, delay: 0.2 }}
+          transition={{ duration: 0.7, delay: 0.2 } as any}
           className="mt-6 flex items-center"
         >
           <h1 className="font-display font-black text-4xl md:text-5xl tracking-tight">
@@ -173,7 +173,7 @@ export default function LogoLoader({ onComplete }: LogoLoaderProps) {
             className="absolute inset-0 bg-[#00d4ff]"
             initial={{ x: "-100%" }}
             animate={{ x: phase === "exit" ? "0%" : "-30%" }}
-            transition={{ duration: 1.2, ease: "easeInOut" }}
+            transition={{ duration: 1.2, ease: "easeInOut" } as any}
           />
         </div>
       </div>
@@ -182,7 +182,7 @@ export default function LogoLoader({ onComplete }: LogoLoaderProps) {
       <motion.div
         className="absolute inset-x-0 h-px bg-gradient-to-r from-transparent via-[#00d4ff]/30 to-transparent z-20"
         animate={{ top: ["0%", "100%"] }}
-        transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+        transition={{ duration: 3, repeat: Infinity, ease: "linear" } as any}
       />
     </div>
   );

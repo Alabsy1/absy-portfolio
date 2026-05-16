@@ -55,7 +55,7 @@ function SplitChars({ text, className, charClassName }: { text: string; classNam
   return (
     <span className={className}>
       {text.split("").map((char, i) => (
-        <motion.span key={i} variants={headlineChar} className={`inline-block ${charClassName ?? ""}`}>
+        <motion.span key={i} variants={headlineChar as any} className={`inline-block ${charClassName ?? ""}`}>
           {char === " " ? "\u00A0" : char}
         </motion.span>
       ))}
@@ -115,17 +115,17 @@ export default function HeroSection({ isLoaderDone }: HeroSectionProps) {
       <div ref={bgOrb1} className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full pointer-events-none" style={{ background: "radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%)", filter: "blur(60px)" }} />
       <div ref={bgOrb2} className="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full pointer-events-none" style={{ background: "radial-gradient(circle, rgba(0,145,181,0.06) 0%, transparent 70%)", filter: "blur(80px)" }} />
 
-      <motion.div className="absolute left-0 right-0 h-px pointer-events-none" style={{ background: "linear-gradient(90deg, transparent, rgba(0,212,255,0.18), transparent)" }} animate={{ y: ["-50vh", "150vh"] }} transition={{ duration: 7, repeat: Infinity, ease: "linear", repeatDelay: 4 }} />
+      <motion.div className="absolute left-0 right-0 h-px pointer-events-none" style={{ background: "linear-gradient(90deg, transparent, rgba(0,212,255,0.18), transparent)" }} animate={{ y: ["-50vh", "150vh"] }} transition={{ duration: 7, repeat: Infinity, ease: "linear", repeatDelay: 4 } as any} />
 
       <div className="relative z-10 text-center px-6 max-w-6xl mx-auto w-full">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={isLoaderDone ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.7, delay: 0.1 }} className="inline-flex items-center gap-2 mb-10 px-4 py-2 rounded-full border border-[#00d4ff]/20 bg-[#00d4ff]/5 text-[#00d4ff] text-sm font-body tracking-widest uppercase">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={isLoaderDone ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.7, delay: 0.1 } as any} className="inline-flex items-center gap-2 mb-10 px-4 py-2 rounded-full border border-[#00d4ff]/20 bg-[#00d4ff]/5 text-[#00d4ff] text-sm font-body tracking-widest uppercase">
           <span className="w-1.5 h-1.5 rounded-full bg-[#00d4ff] animate-pulse" />
           Software Agency · Est. 2024
         </motion.div>
 
         <div ref={magneticRef} className="magnetic-wrap mb-8">
-          <motion.div className="flex items-center justify-center gap-5 md:gap-6" variants={headlineContainer} initial="hidden" animate={isLoaderDone ? "show" : "hidden"} custom={isLoaderDone}>
-            <motion.div layoutId="absy-logo-icon" className="flex-shrink-0" transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>
+          <motion.div className="flex items-center justify-center gap-5 md:gap-6" variants={headlineContainer as any} initial="hidden" animate={isLoaderDone ? "show" : "hidden"} custom={isLoaderDone}>
+            <motion.div layoutId="absy-logo-icon" className="flex-shrink-0" transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] } as any}>
               <AbsyLogoIcon size={56} className="drop-shadow-[0_0_20px_rgba(0,212,255,0.6)]" />
             </motion.div>
 
@@ -136,15 +136,15 @@ export default function HeroSection({ isLoaderDone }: HeroSectionProps) {
           </motion.div>
         </div>
 
-        <motion.p variants={charContainer} initial="hidden" animate={isLoaderDone ? "show" : "hidden"} custom={isLoaderDone} className="font-body text-[#8892a4] font-light mx-auto mb-14 leading-relaxed" style={{ fontSize: "clamp(1rem, 2.2vw, 1.4rem)", maxWidth: "680px", perspective: "800px" }}>
+        <motion.p variants={charContainer as any} initial="hidden" animate={isLoaderDone ? "show" : "hidden"} custom={isLoaderDone} className="font-body text-[#8892a4] font-light mx-auto mb-14 leading-relaxed" style={{ fontSize: "clamp(1rem, 2.2vw, 1.4rem)", maxWidth: "680px", perspective: "800px" }}>
           {chars.map((word, i) => (
-            <motion.span key={i} variants={charVariant} style={{ display: "inline-block", marginRight: "0.3em" }}>
+            <motion.span key={i} variants={charVariant as any} style={{ display: "inline-block", marginRight: "0.3em" }}>
               {word}
             </motion.span>
           ))}
         </motion.p>
 
-        <motion.div initial={{ opacity: 0, y: 30 }} animate={isLoaderDone ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.8, delay: 1.1 }} className="flex flex-col sm:flex-row gap-4 items-center justify-center">
+        <motion.div initial={{ opacity: 0, y: 30 }} animate={isLoaderDone ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.8, delay: 1.1 } as any} className="flex flex-col sm:flex-row gap-4 items-center justify-center">
           <MagneticButton href="#projects" onClick={(e: React.MouseEvent) => { e.preventDefault(); document.querySelector("#projects")?.scrollIntoView({ behavior: "smooth" }); }} className="btn-primary">
             <span>View Our Work</span>
             <ChevronRight size={16} className="relative z-10" />
@@ -154,7 +154,7 @@ export default function HeroSection({ isLoaderDone }: HeroSectionProps) {
           </MagneticButton>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0 }} animate={isLoaderDone ? { opacity: 1 } : {}} transition={{ duration: 1, delay: 1.5 }} className="mt-20 grid grid-cols-3 gap-8 max-w-lg mx-auto">
+        <motion.div initial={{ opacity: 0 }} animate={isLoaderDone ? { opacity: 1 } : {}} transition={{ duration: 1, delay: 1.5 } as any} className="mt-20 grid grid-cols-3 gap-8 max-w-lg mx-auto">
           {[
             { val: "20+", label: "Projects Built" },
             { val: "100%", label: "Client Satisfaction" },
@@ -168,9 +168,9 @@ export default function HeroSection({ isLoaderDone }: HeroSectionProps) {
         </motion.div>
       </div>
 
-      <motion.div initial={{ opacity: 0 }} animate={isLoaderDone ? { opacity: 1 } : {}} transition={{ delay: 2 }} className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[#8892a4]">
+      <motion.div initial={{ opacity: 0 }} animate={isLoaderDone ? { opacity: 1 } : {}} transition={{ delay: 2 } as any} className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[#8892a4]">
         <span className="font-body text-xs tracking-[0.2em] uppercase">Scroll</span>
-        <motion.div animate={{ y: [0, 8, 0] }} transition={{ duration: 1.5, repeat: Infinity }}>
+        <motion.div animate={{ y: [0, 8, 0] }} transition={{ duration: 1.5, repeat: Infinity } as any}>
           <ArrowDown size={14} />
         </motion.div>
       </motion.div>
