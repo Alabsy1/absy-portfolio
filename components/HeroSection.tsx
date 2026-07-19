@@ -123,20 +123,21 @@ export default function HeroSection({ isLoaderDone }: HeroSectionProps) {
           Software Agency · Est. 2024
         </motion.div>
 
-        <div ref={magneticRef} className="magnetic-wrap mb-8">
-          <motion.div className="flex items-center justify-center gap-5 md:gap-6" variants={headlineContainer as any} initial="hidden" animate={isLoaderDone ? "show" : "hidden"} custom={isLoaderDone}>
+        <div ref={magneticRef} className="magnetic-wrap mb-10 md:mb-8">
+          <motion.div className="flex items-center justify-center gap-4 md:gap-6" variants={headlineContainer as any} initial="hidden" animate={isLoaderDone ? "show" : "hidden"} custom={isLoaderDone}>
             <motion.div layoutId="absy-logo-icon" className="flex-shrink-0" transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] } as any}>
-              <AbsyLogoIcon size={56} className="drop-shadow-[0_0_20px_rgba(0,212,255,0.6)]" />
+              <AbsyLogoIcon size={40} className="drop-shadow-[0_0_20px_rgba(0,212,255,0.6)] md:hidden" />
+              <AbsyLogoIcon size={56} className="drop-shadow-[0_0_20px_rgba(0,212,255,0.6)] hidden md:block" />
             </motion.div>
 
-            <h1 className="font-display font-black leading-none tracking-tighter" style={{ fontSize: "clamp(3.2rem, 10vw, 9rem)" }}>
+            <h1 className="font-display font-black leading-[1.05] md:leading-none tracking-tighter text-5xl sm:text-6xl md:text-[clamp(3.2rem,10vw,9rem)]">
               <SplitChars text="Absy" className="gradient-text-silver" />
               <SplitChars text="Code" className="text-[#00d4ff]" />
             </h1>
           </motion.div>
         </div>
 
-        <motion.p variants={charContainer as any} initial="hidden" animate={isLoaderDone ? "show" : "hidden"} custom={isLoaderDone} className="font-body text-[#8892a4] font-light mx-auto mb-14 leading-relaxed" style={{ fontSize: "clamp(1rem, 2.2vw, 1.4rem)", maxWidth: "680px", perspective: "800px" }}>
+        <motion.p variants={charContainer as any} initial="hidden" animate={isLoaderDone ? "show" : "hidden"} custom={isLoaderDone} className="font-body text-[#8892a4] font-light mx-auto mb-14 leading-relaxed" style={{ fontSize: "clamp(0.95rem, 2.2vw, 1.4rem)", maxWidth: "680px", perspective: "800px" }}>
           {chars.map((word, i) => (
             <motion.span key={i} variants={charVariant as any} style={{ display: "inline-block", marginRight: "0.3em" }}>
               {word}
