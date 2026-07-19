@@ -6,6 +6,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ExternalLink, ArrowRight } from "lucide-react";
 import MagneticButton from "./MagneticButton";
+import { useIsMobile } from "@/hooks/useIsMobile";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -194,12 +195,17 @@ function ProjectCard({ project, index }: { project: (typeof projects)[0]; index:
 }
 
 export default function ProjectsSection() {
+  const isMobile = useIsMobile();
+
   const sectionRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
   const titleInView = useInView(titleRef, { once: true });
 
+  // Desktop-only: GSAP horizontal scroll pinning
   useEffect(() => {
+    if (isMobile) return;
+
     const section = sectionRef.current;
     const track = trackRef.current;
     if (!section || !track) return;
@@ -222,79 +228,105 @@ export default function ProjectsSection() {
     }, section);
 
     return () => ctx.revert();
-  }, []);
+  }, [isMobile]);
 
+  // ── Shared header ──────────────────────────────────────────────
+  const header = (
+    <div ref={titleRef} className="mb-8 md:mb-12 max-w-xl">
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        animate={titleInView ? { opacity: 1, y: 0 } : {}}
+        transition={{ duration: 0.7 }}
+      >
+        <div className="flex items-center gap-3 mb-4">
+          <div className="h-px w-12 bg-[#00d4ff]" />
+          <span className="font-body text-[#00d4ff] text-sm tracking-[0.2em] uppercase">
+            Featured Work
+          </span>
+        </div>
+        <motion.h2
+          className="font-display font-black gradient-text-silver leading-none"
+          style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}
+        >
+          {["Projects", "That", "Move", "People"].map((word, i) => (
+            <motion.span
+              key={i}
+              initial={{ opacity: 0, y: 30 }}
+              animate={titleInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.7, delay: 0.2 + i * 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className={i >= 2 ? "text-[#00d4ff] inline-block mr-[0.5em]" : "inline-block mr-[0.5em]"}
+            >
+              {word}
+              {i === 1 && <br />}
+            </motion.span>
+          ))}
+        </motion.h2>
+        <p className="font-body text-[#8892a4] text-sm mt-4 flex items-center gap-2">
+          <span>{isMobile ? "Swipe to explore" : "Scroll horizontally to explore"}</span>
+          <ArrowRight size={14} className="animate-pulse" />
+        </p>
+      </motion.div>
+    </div>
+  );
+
+  // ── CTA card (shared) ──────────────────────────────────────────
+  const ctaCard = (
+    <motion.div
+      initial={{ opacity: 0 }}
+      whileInView={{ opacity: 1 }}
+      className="flex-shrink-0 w-[260px] glass rounded-2xl p-8 flex flex-col items-center justify-center gap-6 border-dashed border-[#8892a4]/20"
+      style={{ background: "rgba(255,255,255,0.01)" }}
+    >
+      <div className="w-16 h-16 rounded-full border border-[#00d4ff]/30 flex items-center justify-center text-[#00d4ff]">
+        <ArrowRight size={20} />
+      </div>
+      <div className="text-center">
+        <p className="font-display font-bold text-[#f0f4ff] text-lg">Have a Project?</p>
+        <p className="font-body text-xs text-[#8892a4] mt-2">Let's build it together</p>
+      </div>
+      <MagneticButton
+        href="#contact"
+        onClick={(e: React.MouseEvent) => {
+          e.preventDefault();
+          document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" });
+        }}
+        className="btn-primary w-full justify-center"
+      >
+        <span>Talk to Us</span>
+      </MagneticButton>
+    </motion.div>
+  );
+
+  // ── Mobile layout: native horizontal snap scroll ───────────────
+  if (isMobile) {
+    return (
+      <section id="projects" className="relative bg-[#080808] py-16 px-6">
+        {header}
+        {/* Native horizontal scroll — no pinning, no scroll hijacking */}
+        <div className="flex flex-row overflow-x-auto snap-x snap-mandatory scrollbar-hide gap-5 pb-4 -mx-6 px-6">
+          {projects.map((project, i) => (
+            <div key={project.id} className="snap-start">
+              <ProjectCard project={project} index={i} />
+            </div>
+          ))}
+          <div className="snap-start">{ctaCard}</div>
+        </div>
+      </section>
+    );
+  }
+
+  // ── Desktop layout: GSAP pinned horizontal scroll ──────────────
   return (
     <section id="projects" ref={sectionRef} className="relative bg-[#080808]">
       <div className="sticky-section">
         <div className="w-full px-8 md:px-16">
-          {/* Header */}
-          <div ref={titleRef} className="mb-12 max-w-xl">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={titleInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.7 }}
-            >
-              <div className="flex items-center gap-3 mb-4">
-                <div className="h-px w-12 bg-[#00d4ff]" />
-                <span className="font-body text-[#00d4ff] text-sm tracking-[0.2em] uppercase">
-                  Featured Work
-                </span>
-              </div>
-              <motion.h2
-                className="font-display font-black gradient-text-silver leading-none"
-                style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}
-              >
-                {["Projects", "That", "Move", "People"].map((word, i) => (
-                  <motion.span
-                    key={i}
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={titleInView ? { opacity: 1, y: 0 } : {}}
-                    transition={{ duration: 0.7, delay: 0.2 + i * 0.1, ease: [0.22, 1, 0.36, 1] }}
-                    className={i >= 2 ? "text-[#00d4ff] inline-block mr-[0.5em]" : "inline-block mr-[0.5em]"}
-                  >
-                    {word}
-                    {i === 1 && <br />}
-                  </motion.span>
-                ))}
-              </motion.h2>
-              <p className="font-body text-[#8892a4] text-sm mt-4 flex items-center gap-2">
-                <span>Scroll horizontally to explore</span>
-                <ArrowRight size={14} className="animate-pulse" />
-              </p>
-            </motion.div>
-          </div>
-
+          {header}
           {/* Horizontal Track */}
           <div ref={trackRef} className="h-scroll-track">
             {projects.map((project, i) => (
               <ProjectCard key={project.id} project={project} index={i} />
             ))}
-            {/* End CTA card */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              className="flex-shrink-0 w-[260px] glass rounded-2xl p-8 flex flex-col items-center justify-center gap-6 border-dashed border-[#8892a4]/20"
-              style={{ background: "rgba(255,255,255,0.01)" }}
-            >
-              <div className="w-16 h-16 rounded-full border border-[#00d4ff]/30 flex items-center justify-center text-[#00d4ff]">
-                <ArrowRight size={20} />
-              </div>
-              <div className="text-center">
-                <p className="font-display font-bold text-[#f0f4ff] text-lg">Have a Project?</p>
-                <p className="font-body text-xs text-[#8892a4] mt-2">Let's build it together</p>
-              </div>
-              <MagneticButton
-                href="#contact"
-                onClick={(e: React.MouseEvent) => {
-                  e.preventDefault();
-                  document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" });
-                }}
-                className="btn-primary w-full justify-center"
-              >
-                <span>Talk to Us</span>
-              </MagneticButton>
-            </motion.div>
+            {ctaCard}
           </div>
         </div>
       </div>

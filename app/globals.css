@@ -213,6 +213,15 @@ body {
   will-change: transform;
 }
 
+/* ─── SCROLLBAR HIDE UTILITY ─────────────────────────────────── */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE / Edge */
+  scrollbar-width: none;     /* Firefox */
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;             /* Chrome / Safari / Opera */
+}
+
 /* ─── NAV ────────────────────────────────────────────────────── */
 .nav-link {
   color: var(--silver-dim);
