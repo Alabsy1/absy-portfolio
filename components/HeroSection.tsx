@@ -111,7 +111,7 @@ export default function HeroSection({ isLoaderDone }: HeroSectionProps) {
   const chars = TAGLINE.split(" ");
 
   return (
-    <section id="hero" className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden grid-lines">
+    <section id="hero" className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden grid-lines pt-20 md:pt-24">
       <div ref={bgOrb1} className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full pointer-events-none" style={{ background: "radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%)", filter: "blur(60px)" }} />
       <div ref={bgOrb2} className="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full pointer-events-none" style={{ background: "radial-gradient(circle, rgba(0,145,181,0.06) 0%, transparent 70%)", filter: "blur(80px)" }} />
 

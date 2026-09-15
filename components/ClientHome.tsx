@@ -12,7 +12,9 @@ import { useState, useEffect } from "react";
 import { LayoutGroup } from "framer-motion";
 import LogoLoader from "@/components/LogoLoader";
 import HeroSection from "@/components/HeroSection";
+import AboutSection from "@/components/AboutSection";
 import ServicesSection from "@/components/ServicesSection";
+import PortfolioSection from "@/components/PortfolioSection";
 import ProjectsSection from "@/components/ProjectsSection";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
@@ -45,7 +47,9 @@ export default function ClientHome() {
       {/* HeroSection handles the logo settlement and keeping it in view */}
       <HeroSection isLoaderDone={isLoaderDone} />
       
+      <AboutSection />
       <ServicesSection />
+      <PortfolioSection />
       <ProjectsSection />
       <ContactSection />
       <Footer />

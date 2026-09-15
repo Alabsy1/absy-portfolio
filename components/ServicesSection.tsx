@@ -1,295 +1,492 @@
 "use client";
 
-import { useRef, useEffect } from "react";
-import { motion, useMotionValue, useTransform, useSpring, AnimatePresence } from "framer-motion";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Zap, Cpu, BarChart3, Globe } from "lucide-react";
-import AbsyLogoIcon from "./AbsyLogoIcon";
-import { services, Service } from "@/lib/data";
-import { useIsMobile } from "@/hooks/useIsMobile";
+import { useState, useRef } from "react";
+import { motion, AnimatePresence, useInView } from "framer-motion";
+import {
+  Code2,
+  LayoutDashboard,
+  Bot,
+  Palette,
+  Zap,
+  ArrowRight,
+  CheckCircle2,
+  Shield,
+  Clock,
+  TrendingUp,
+  Workflow,
+  Server,
+  type LucideIcon,
+} from "lucide-react";
 
-gsap.registerPlugin(ScrollTrigger);
+/* ── Data ────────────────────────────────────────────────────── */
 
-// ── Components ───────────────────────────────────────────────
+interface Capability {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+  color: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  metrics: { label: string; value: string; icon: LucideIcon }[];
+  techStack: { name: string; role: string }[];
+  impacts: string[];
+}
 
-function ServiceCard({ service, index }: { service: Service; index: number }) {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [hovered, setHovered] = (require("react")).useState(false);
-  
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  
-  const mouseXSpring = useSpring(x);
-  const mouseYSpring = useSpring(y);
-  
-  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["10deg", "-10deg"]);
-  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-10deg", "10deg"]);
+const capabilities: Capability[] = [
+  {
+    id: "web",
+    label: "Web Solutions",
+    icon: Code2,
+    color: "#00d4ff",
+    title: "Website Development & Web Architecture",
+    subtitle: "Next.js · React · Node.js",
+    description:
+      "From high-performance custom websites and landing pages to complex full-stack web applications — we engineer blazing-fast digital experiences with Next.js and React. Every build is tuned for sub-100ms response times, perfect Lighthouse scores, and conversion funnels that turn visitors into customers.",
+    metrics: [
+      { label: "Lighthouse Score", value: "100/100", icon: TrendingUp },
+      { label: "Server Response", value: "<100ms", icon: Zap },
+      { label: "Uptime SLA", value: "99.95%", icon: Shield },
+      { label: "Core Web Vitals", value: "All Green", icon: CheckCircle2 },
+    ],
+    techStack: [
+      { name: "Next.js", role: "App Router & SSR" },
+      { name: "React 19", role: "UI Runtime" },
+      { name: "TypeScript", role: "Type Safety" },
+      { name: "Tailwind CSS", role: "Design System" },
+      { name: "Node.js", role: "API Layer" },
+      { name: "Vercel", role: "Edge Deployment" },
+    ],
+    impacts: [
+      "Custom websites, landing pages, and full-stack web apps",
+      "Pixel-perfect responsive design across all devices",
+      "Integrated payment, booking, and authentication flows",
+      "SEO-optimized SSR for maximum organic reach",
+    ],
+  },
+  {
+    id: "erp",
+    label: "Custom ERP & Managed Services",
+    icon: LayoutDashboard,
+    color: "#7c3aed",
+    title: "Enterprise Systems & Managed SaaS",
+    subtitle: "Frappe · ERPNext · Python · Managed Hosting",
+    description:
+      "We build enterprise-grade ERP and management platforms on Frappe — purpose-built for hospitality, retail, and multi-branch operations. Need us to run it? We also host, maintain, and support your system on a monthly subscription retainer — so you focus on operations, we handle the infrastructure.",
+    metrics: [
+      { label: "Operational Efficiency", value: "+40%", icon: TrendingUp },
+      { label: "System Uptime", value: "99.9%", icon: Shield },
+      { label: "Data Sync", value: "Real-time", icon: Clock },
+      { label: "Support Model", value: "24/7", icon: Server },
+    ],
+    techStack: [
+      { name: "Frappe Framework", role: "Core Platform" },
+      { name: "ERPNext", role: "Business Modules" },
+      { name: "Python", role: "Business Logic" },
+      { name: "MariaDB", role: "Database Engine" },
+      { name: "React", role: "Custom Dashboards" },
+      { name: "Redis", role: "Cache & Queues" },
+    ],
+    impacts: [
+      "Managed hosting, maintenance, and monthly support retainer",
+      "Real-time inventory & POS sync across all branches",
+      "Automated financial reporting and tax compliance",
+      "Custom module development for niche operational needs",
+    ],
+  },
+  {
+    id: "bots",
+    label: "AI Bots & Automation",
+    icon: Bot,
+    color: "#059669",
+    title: "Intelligent Automation Agents",
+    subtitle: "Python · GPT Vision · Telegram API",
+    description:
+      "We deploy AI-powered Telegram and WhatsApp bots that handle real operational work — OCR receipt scanning, expense categorization, inventory alerts, and autonomous reporting. Not toys. Production-grade agents that run 24/7.",
+    metrics: [
+      { label: "OCR Accuracy", value: "94%+", icon: CheckCircle2 },
+      { label: "Weekly Time Saved", value: "8+ hrs", icon: Clock },
+      { label: "Uptime", value: "24/7", icon: Shield },
+      { label: "Error Rate", value: "<1%", icon: TrendingUp },
+    ],
+    techStack: [
+      { name: "Python", role: "Core Engine" },
+      { name: "GPT Vision", role: "OCR & Intelligence" },
+      { name: "OpenCV", role: "Image Processing" },
+      { name: "Telegram API", role: "Bot Interface" },
+      { name: "SQLite", role: "Local Storage" },
+      { name: "WhatsApp API", role: "Multi-Platform" },
+    ],
+    impacts: [
+      "Instant expense categorization from receipt photos",
+      "Automated invoicing and Excel/PDF report generation",
+      "Real-time inventory alerts and reorder triggers",
+      "Natural language queries for business data lookups",
+    ],
+  },
+  {
+    id: "ux",
+    label: "UI/UX & Design",
+    icon: Palette,
+    color: "#f59e0b",
+    title: "Conversion-Focused Design Systems",
+    subtitle: "Figma · Prototyping · Brand Identity",
+    description:
+      "We design experiences that move people to action. From user research and journey mapping to component-based design systems in Figma — every pixel is placed with conversion intent and brand precision.",
+    metrics: [
+      { label: "User Retention", value: "+45%", icon: TrendingUp },
+      { label: "Conversion Lift", value: "+32%", icon: TrendingUp },
+      { label: "Design Iterations", value: "A/B Tested", icon: Workflow },
+      { label: "Brand Consistency", value: "100%", icon: CheckCircle2 },
+    ],
+    techStack: [
+      { name: "Figma", role: "Design Tool" },
+      { name: "Framer", role: "Prototyping" },
+      { name: "After Effects", role: "Motion Design" },
+      { name: "Storybook", role: "Component Docs" },
+      { name: "Tailwind", role: "Dev Handoff" },
+      { name: "Principle", role: "Interaction Design" },
+    ],
+    impacts: [
+      "User research and journey mapping for data-driven decisions",
+      "Scalable component libraries with design tokens",
+      "Interactive prototypes for stakeholder validation",
+      "A/B-tested conversion flows with measurable ROI",
+    ],
+  },
+];
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const width = rect.width;
-    const height = rect.height;
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
-    x.set((mouseX / width) - 0.5);
-    y.set((mouseY / height) - 0.5);
+/* ── Tech Node ───────────────────────────────────────────────── */
+
+function TechNode({
+  name,
+  role,
+  color,
+  index,
+}: {
+  name: string;
+  role: string;
+  color: string;
+  index: number;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.8 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.8 }}
+      transition={{
+        duration: 0.4,
+        delay: index * 0.05,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      className="flex items-center gap-3 px-3 py-2.5 sm:px-4 sm:py-3 rounded-xl border border-white/[0.06] bg-white/[0.02] hover:border-white/[0.12] hover:bg-white/[0.04] transition-all duration-300"
+    >
+      <div
+        className="w-2 h-2 rounded-full flex-shrink-0"
+        style={{ background: color, boxShadow: `0 0 8px ${color}60` }}
+      />
+      <div className="flex-1 min-w-0">
+        <p className="font-display font-bold text-xs sm:text-sm text-white">
+          {name}
+        </p>
+        <p className="font-body text-[9px] sm:text-[10px] text-[#8892a4] uppercase tracking-wider">
+          {role}
+        </p>
+      </div>
+    </motion.div>
+  );
+}
+
+/* ── Main Component ──────────────────────────────────────────── */
+
+export default function ServicesSection() {
+  const [active, setActive] = useState(0);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const headerInView = useInView(headerRef, { once: true, margin: "-100px" });
+  const tabsRef = useRef<HTMLDivElement>(null);
+
+  const cap = capabilities[active];
+
+  const scrollToActiveTab = () => {
+    if (!tabsRef.current) return;
+    const activeBtn = tabsRef.current.children[active] as HTMLElement;
+    if (activeBtn) {
+      const containerRect = tabsRef.current.getBoundingClientRect();
+      const btnRect = activeBtn.getBoundingClientRect();
+      const scrollLeft =
+        activeBtn.offsetLeft -
+        containerRect.width / 2 +
+        btnRect.width / 2;
+      tabsRef.current.scrollTo({ left: scrollLeft, behavior: "smooth" });
+    }
   };
 
   return (
-    <motion.div
-      ref={cardRef}
-      initial={{ opacity: 0, y: 50 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-10%" }}
-      transition={{ duration: 0.8, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] }}
-      onMouseMove={handleMouseMove}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => {
-        setHovered(false);
-        x.set(0);
-        y.set(0);
-      }}
-      style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-      className="relative w-[85vw] md:w-[600px] h-[480px] flex-shrink-0 group cursor-none"
-      data-cursor="link"
-    >
-      <div className="absolute inset-0 glass rounded-[2.5rem] border border-white/5 overflow-hidden transition-all duration-500 group-hover:border-[#00d4ff]/30 group-hover:bg-[#00d4ff]/5">
-        <AnimatePresence>
-          {hovered && (
-            <motion.div
-              initial={{ top: "-100%" }}
-              animate={{ top: "200%" }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
-              className="absolute left-0 right-0 h-20 bg-gradient-to-b from-transparent via-[#00d4ff]/10 to-transparent pointer-events-none z-10"
-            />
-          )}
-        </AnimatePresence>
-
-        <motion.div 
-          animate={hovered ? { opacity: [0.1, 0.2, 0.1] } : { opacity: 0.05 }}
-          transition={{ duration: 2, repeat: Infinity }}
-          className="absolute inset-0 pointer-events-none"
-          style={{ background: `radial-gradient(circle at center, ${service.color}15 0%, transparent 70%)` }}
+    <section id="services" className="relative overflow-hidden">
+      {/* Background */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div
+          className="absolute inset-0 transition-all duration-1000"
+          style={{
+            background: `radial-gradient(ellipse 50% 30% at 50% 10%, ${cap.color}08 0%, transparent 60%)`,
+          }}
         />
+      </div>
 
-        <div className="absolute inset-0 opacity-10 pointer-events-none">
-          <div className="absolute inset-0 opacity-20 brightness-200" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")` }} />
-          <svg width="100%" height="100%" className="text-white/10">
-            <pattern id={`grid-${service.id}`} width="40" height="40" patternUnits="userSpaceOnUse">
-              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" strokeWidth="0.5" />
-            </pattern>
-            <rect width="100%" height="100%" fill={`url(#grid-${service.id})`} />
-          </svg>
-        </div>
-
-        <div className="relative z-20 p-10 h-full flex flex-col">
-          <div className="flex justify-between items-start mb-auto">
+      <div className="relative max-w-[1400px] mx-auto px-5 sm:px-6 md:px-12 lg:px-20 py-24 sm:py-32 md:py-40">
+        {/* ── Header ──────────────────────────────────────────── */}
+        <div ref={headerRef} className="mb-12 sm:mb-16 md:mb-20">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={headerInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.8 }}
+            className="flex flex-col gap-4"
+          >
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center border border-white/10">
-                <AbsyLogoIcon size={28} />
-              </div>
+              <div className="h-px w-12 bg-[#00d4ff]" />
+              <span className="font-body text-[#00d4ff] text-sm tracking-[0.2em] uppercase">
+                Capabilities
+              </span>
             </div>
-            <div className="flex gap-4">
-              {service.icons.map((Icon, i) => (
-                <div key={i} className="w-10 h-10 rounded-full border border-white/10 bg-white/5 flex items-center justify-center text-white opacity-40">
-                  <Icon size={18} />
+            <h2 className="font-display font-black text-white leading-[0.95] text-4xl md:text-6xl lg:text-7xl">
+              Engineering Architecture
+              <br />
+              <span className="text-[#00d4ff]">& Solutions</span>
+            </h2>
+            <p className="font-body text-[#8892a4] text-sm sm:text-base md:text-lg mt-4 max-w-2xl leading-relaxed">
+              We don&apos;t just write code — we architect scalable, high-performance
+              ecosystems that drive real business growth. Select a capability
+              to explore our engineering depth.
+            </p>
+          </motion.div>
+        </div>
+
+        {/* ── Tabs: Horizontal scroll on mobile, vertical on desktop ── */}
+        <div
+          ref={tabsRef}
+          className="flex lg:flex-col gap-2 sm:gap-3 overflow-x-auto lg:overflow-visible pb-3 lg:pb-0 scrollbar-hide -mx-5 px-5 sm:mx-0 sm:px-0 mb-6 lg:mb-0"
+        >
+          {capabilities.map((c, i) => {
+            const isActive = i === active;
+            const Icon = c.icon;
+            return (
+              <button
+                key={c.id}
+                onClick={() => {
+                  setActive(i);
+                  setTimeout(scrollToActiveTab, 50);
+                }}
+                className="group/tab relative flex-shrink-0 lg:flex-shrink lg:w-full text-left"
+              >
+                {/* Active glow */}
+                {isActive && (
+                  <motion.div
+                    layoutId="tab-glow"
+                    className="absolute -inset-px rounded-xl sm:rounded-2xl opacity-100 pointer-events-none"
+                    style={{
+                      background: `linear-gradient(135deg, ${c.color}20, transparent 60%)`,
+                      border: `1px solid ${c.color}30`,
+                    }}
+                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                  />
+                )}
+
+                <div
+                  className={`relative flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3 sm:py-4 rounded-xl sm:rounded-2xl border transition-all duration-300 ${
+                    isActive
+                      ? "border-transparent bg-white/[0.04]"
+                      : "border-transparent bg-transparent hover:bg-white/[0.02]"
+                  }`}
+                >
+                  <div
+                    className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl flex items-center justify-center border flex-shrink-0 transition-all duration-300"
+                    style={{
+                      background: isActive
+                        ? `${c.color}15`
+                        : "rgba(255,255,255,0.03)",
+                      borderColor: isActive
+                        ? `${c.color}30`
+                        : "rgba(255,255,255,0.06)",
+                    }}
+                  >
+                    <Icon
+                      size={16}
+                      style={{ color: isActive ? c.color : "#8892a4" }}
+                      className="transition-colors duration-300"
+                    />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p
+                      className="font-display font-bold text-xs sm:text-sm transition-colors duration-300 whitespace-nowrap"
+                      style={{ color: isActive ? "#f0f4ff" : "#8892a4" }}
+                    >
+                      {c.label}
+                    </p>
+                    <p className="font-body text-[9px] sm:text-[10px] text-[#8892a4]/60 uppercase tracking-wider mt-0.5 hidden lg:block">
+                      Pillar 0{i + 1}
+                    </p>
+                  </div>
+                  {isActive && (
+                    <motion.div
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      className="w-2 h-2 rounded-full flex-shrink-0 hidden lg:block"
+                      style={{ background: c.color }}
+                    />
+                  )}
                 </div>
-              ))}
-            </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* ── Content Panel ───────────────────────────────────── */}
+        <div className="relative">
+          {/* Panel background */}
+          <div className="absolute inset-0 glass rounded-2xl sm:rounded-3xl border border-white/[0.06] overflow-hidden">
+            <div
+              className="absolute top-0 left-0 right-0 h-px transition-colors duration-700"
+              style={{
+                background: `linear-gradient(90deg, transparent, ${cap.color}60, transparent)`,
+              }}
+            />
+            <div
+              className="absolute inset-0 opacity-[0.04] pointer-events-none transition-all duration-700"
+              style={{
+                background: `radial-gradient(ellipse at top left, ${cap.color}50 0%, transparent 50%)`,
+              }}
+            />
           </div>
 
-          <div className="mb-10">
-            <p className="font-body text-[#00d4ff] text-xs tracking-[0.3em] uppercase mb-3 font-bold">{service.subtitle}</p>
-            <h3 className="font-display font-black text-4xl text-white leading-tight mb-6">
-              {service.title.split(" ").map((word, i) => (
-                <span key={word} className={i === 0 ? "gradient-text-silver block" : "text-[#00d4ff] block"}>{word}</span>
-              ))}
-            </h3>
-            <p className="font-body text-[#8892a4] leading-relaxed max-w-[320px] text-sm">{service.description}</p>
-          </div>
-
-          <div className="mt-auto flex items-end justify-between">
-            <div className="flex gap-8">
-              {service.metrics.map((m) => (
-                <div key={m.label}>
-                  <p className="font-body text-[10px] text-[#8892a4] uppercase tracking-widest mb-1">{m.label}</p>
-                  <p className="font-display text-2xl font-bold text-white">{m.value}</p>
+          {/* Content */}
+          <div className="relative z-10 p-5 sm:p-6 md:p-8 lg:p-10 xl:p-12">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={cap.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                className="flex flex-col"
+              >
+                {/* Title area */}
+                <div className="mb-6 sm:mb-8">
+                  <div className="flex items-center gap-3 mb-3 sm:mb-4">
+                    <span
+                      className="px-2.5 py-1 sm:px-3 rounded-full text-[9px] sm:text-[10px] font-body font-semibold tracking-[0.2em] uppercase border"
+                      style={{
+                        color: cap.color,
+                        borderColor: `${cap.color}30`,
+                        background: `${cap.color}10`,
+                      }}
+                    >
+                      Pillar 0{capabilities.indexOf(cap) + 1}
+                    </span>
+                  </div>
+                  <h3 className="font-display font-black text-2xl sm:text-3xl md:text-4xl text-white leading-tight mb-2">
+                    {cap.title}
+                  </h3>
+                  <p className="font-body text-xs sm:text-sm" style={{ color: cap.color }}>
+                    {cap.subtitle}
+                  </p>
                 </div>
-              ))}
-            </div>
-            <div className="flex gap-2">
-              {service.tags.slice(0, 2).map(tag => (
-                <span key={tag} className="px-3 py-1 rounded-full border border-white/10 bg-white/5 text-[10px] text-[#8892a4] font-body">{tag}</span>
-              ))}
-            </div>
+
+                {/* Description */}
+                <p className="font-body text-[#8892a4] leading-relaxed text-sm sm:text-[15px] mb-6 sm:mb-8 max-w-2xl">
+                  {cap.description}
+                </p>
+
+                {/* Metrics Grid */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
+                  {cap.metrics.map((m, i) => {
+                    const MIcon = m.icon;
+                    return (
+                      <motion.div
+                        key={m.label}
+                        initial={{ opacity: 0, y: 15 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                          duration: 0.5,
+                          delay: 0.1 + i * 0.06,
+                        }}
+                        className="p-3 sm:p-4 rounded-xl border border-white/[0.05] bg-white/[0.02]"
+                      >
+                        <div className="flex items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-2">
+                          <MIcon
+                            size={12}
+                            style={{ color: cap.color }}
+                            className="opacity-60"
+                          />
+                          <p className="font-body text-[9px] sm:text-[10px] text-[#8892a4] uppercase tracking-wider leading-tight">
+                            {m.label}
+                          </p>
+                        </div>
+                        <p
+                          className="font-display text-lg sm:text-xl font-black"
+                          style={{ color: cap.color }}
+                        >
+                          {m.value}
+                        </p>
+                      </motion.div>
+                    );
+                  })}
+                </div>
+
+                {/* Tech Stack + Business Impact */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+                  {/* Tech Stack */}
+                  <div>
+                    <p className="font-body text-[10px] sm:text-[11px] text-[#8892a4] uppercase tracking-[0.2em] mb-3 sm:mb-4 font-semibold">
+                      Tech Stack
+                    </p>
+                    <div className="grid grid-cols-2 sm:grid-cols-2 gap-2">
+                      {cap.techStack.map((t, i) => (
+                        <TechNode
+                          key={t.name}
+                          name={t.name}
+                          role={t.role}
+                          color={cap.color}
+                          index={i}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Business Impact */}
+                  <div>
+                    <p className="font-body text-[10px] sm:text-[11px] text-[#8892a4] uppercase tracking-[0.2em] mb-3 sm:mb-4 font-semibold">
+                      Business Impact
+                    </p>
+                    <div className="flex flex-col gap-2.5 sm:gap-3">
+                      {cap.impacts.map((imp, i) => (
+                        <motion.div
+                          key={i}
+                          initial={{ opacity: 0, x: -10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{
+                            duration: 0.4,
+                            delay: 0.2 + i * 0.06,
+                          }}
+                          className="flex items-start gap-2.5 sm:gap-3"
+                        >
+                          <ArrowRight
+                            size={13}
+                            className="mt-0.5 flex-shrink-0"
+                            style={{ color: cap.color }}
+                          />
+                          <span className="font-body text-xs sm:text-sm text-[#c8d0e0] leading-snug">
+                            {imp}
+                          </span>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
-      </div>
-    </motion.div>
-  );
-}
-
-export default function ServicesSection() {
-  const isMobile = useIsMobile();
-
-  const containerRef = useRef<HTMLDivElement>(null);
-  const scrollerRef = useRef<HTMLDivElement>(null);
-
-  // Desktop-only: GSAP horizontal scroll pinning
-  useEffect(() => {
-    if (isMobile) return;
-
-    const scroller = scrollerRef.current;
-    const container = containerRef.current;
-    if (!scroller || !container) return;
-
-    const ctx = gsap.context(() => {
-      const totalWidth = scroller.scrollWidth - window.innerWidth;
-      gsap.to(scroller, {
-        x: -totalWidth,
-        ease: "none",
-        scrollTrigger: {
-          trigger: container,
-          start: "top top",
-          end: () => `+=${scroller.scrollWidth}`,
-          scrub: 1,
-          pin: true,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
-      });
-    });
-    return () => ctx.revert();
-  }, [isMobile]);
-
-  // ── Shared section header ──────────────────────────────────────
-  const sectionHeader = (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.8 }}
-      className="flex flex-col gap-3"
-    >
-      <div className="flex items-center gap-3">
-        <div className="h-px w-12 bg-[#00d4ff]" />
-        <span className="font-body text-[#00d4ff] text-sm tracking-[0.2em] uppercase">Capabilities</span>
-      </div>
-      <h2 className="font-display font-black text-white leading-tight text-4xl md:text-7xl">
-        Our <span className="text-[#00d4ff] block">Services</span>
-      </h2>
-    </motion.div>
-  );
-
-  // ── Mobile layout: stacked cards, no pinning ───────────────────
-  if (isMobile) {
-    return (
-      <section id="services" className="relative bg-[#080808] py-16 px-6">
-        {/* Header — inline, not absolutely positioned */}
-        <div className="mb-10">{sectionHeader}</div>
-
-        {/* Watermark — clipped, scaled down so it doesn't overflow */}
-        <div className="absolute top-0 right-0 overflow-hidden w-full pointer-events-none z-0" aria-hidden>
-          <span className="font-display font-black text-white select-none uppercase opacity-5"
-            style={{ fontSize: "clamp(4rem, 25vw, 8rem)", whiteSpace: "nowrap", display: "block", textAlign: "right" }}>
-            Absy
-          </span>
-        </div>
-
-        {/* Stacked service cards */}
-        <div className="relative z-10 flex flex-col gap-6">
-          {services.map((service, i) => (
-            <MobileServiceCard key={service.id} service={service} index={i} />
-          ))}
-        </div>
-      </section>
-    );
-  }
-
-  // ── Desktop layout: GSAP pinned horizontal scroll ──────────────
-  return (
-    <section id="services" ref={containerRef} className="relative h-screen bg-[#080808] overflow-hidden">
-      <div className="absolute top-16 left-10 md:left-24 z-50">
-        {sectionHeader}
-      </div>
-
-      <div ref={scrollerRef} className="flex items-center h-full px-10 md:px-20 gap-12 pt-20" style={{ width: "fit-content" }}>
-        <div className="w-[30vw] flex-shrink-0" />
-        {services.map((service, i) => (
-          <ServiceCard key={service.id} service={service} index={i} />
-        ))}
-        <div className="w-[10vw] flex-shrink-0" />
-      </div>
-
-      {/* Background watermark — desktop only, safely positioned */}
-      <div className="absolute top-0 right-0 p-20 opacity-10 pointer-events-none z-0">
-        <span className="font-display text-[15rem] font-black text-white select-none uppercase">Absy</span>
       </div>
     </section>
-  );
-}
-
-// ── Mobile-specific flat service card ─────────────────────────────
-function MobileServiceCard({ service, index }: { service: Service; index: number }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-5%" }}
-      transition={{ duration: 0.7, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
-      className="glass rounded-2xl p-6 flex flex-col gap-5 border border-white/5"
-      style={{ background: service.color + "08", borderColor: service.color + "25" }}
-    >
-      {/* Top row: logo + icons */}
-      <div className="flex items-center justify-between">
-        <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/10">
-          <AbsyLogoIcon size={22} />
-        </div>
-        <div className="flex gap-2">
-          {service.icons.slice(0, 2).map((Icon, i) => (
-            <div key={i} className="w-8 h-8 rounded-full border border-white/10 bg-white/5 flex items-center justify-center text-white opacity-40">
-              <Icon size={14} />
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Text */}
-      <div>
-        <p className="font-body text-xs tracking-[0.25em] uppercase font-bold mb-2" style={{ color: service.color }}>
-          {service.subtitle}
-        </p>
-        <h3 className="font-display font-black text-2xl text-white leading-tight mb-3">
-          {service.title.split(" ").map((word, i) => (
-            <span key={word} className={i === 0 ? "gradient-text-silver block" : "block"} style={i !== 0 ? { color: service.color } : {}}>
-              {word}
-            </span>
-          ))}
-        </h3>
-        <p className="font-body text-sm text-[#8892a4] leading-relaxed">{service.description}</p>
-      </div>
-
-      {/* Metrics + tags */}
-      <div className="flex items-end justify-between flex-wrap gap-3">
-        <div className="flex gap-6">
-          {service.metrics.map((m) => (
-            <div key={m.label}>
-              <p className="font-body text-[10px] text-[#8892a4] uppercase tracking-widest mb-0.5">{m.label}</p>
-              <p className="font-display text-xl font-bold text-white">{m.value}</p>
-            </div>
-          ))}
-        </div>
-        <div className="flex gap-2 flex-wrap">
-          {service.tags.slice(0, 2).map((tag) => (
-            <span key={tag} className="px-2 py-0.5 rounded-full border border-white/10 bg-white/5 text-[10px] text-[#8892a4] font-body">
-              {tag}
-            </span>
-          ))}
-        </div>
-      </div>
-    </motion.div>
   );
 }
